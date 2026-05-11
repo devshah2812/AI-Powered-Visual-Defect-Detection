@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VisualQA — AI Defect Detection</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">🔬</div>
+    VisualQA
+  </div>
+  <div class="status-pill">
+    <div class="status-dot"></div>
+    Model active
+  </div>
+</header>
+
+<div class="app">
+
+  <div class="main-col">
+
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <span style="font-size:13px;font-weight:600">Upload Images</span>
+        <span style="font-family:var(--mono);font-size:11px;color:var(--muted)" id="imgCount">0 / 8</span>
+      </div>
+      <div class="drop-zone" id="dropZone" style="position:relative">
+        <div class="scan-overlay" id="scanOverlay"><div class="scan-line"></div></div>
+        <span class="drop-icon">📁</span>
+        <div class="drop-title">Drop product images here</div>
+        <div class="drop-sub">PNG, JPG, WEBP — up to 8 images</div>
+        <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Choose files</button>
+        <input type="file" id="fileInput" accept="image/*" multiple style="display:none">
+      </div>
+      <div class="preview-grid" id="previewGrid"></div>
+    </div>
+
+    <button class="analyze-btn" id="analyzeBtn" disabled onclick="analyzeAll()">
+      <div class="spinner" id="spinner"></div>
+      <span id="analyzeBtnText">Run Defect Analysis</span>
+    </button>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="card-title">
+          Processing Pipeline
+          <span class="card-badge" id="pipeStatus">Idle</span>
+        </div>
+        <div class="pipeline">
+          <div class="pipe-step" id="step-0"><div class="pipe-node" id="node-0">📥</div><div class="pipe-label">Intake</div></div>
+          <div class="pipe-step" id="step-1"><div class="pipe-node" id="node-1">🔧</div><div class="pipe-label">Preprocess</div></div>
+          <div class="pipe-step" id="step-2"><div class="pipe-node" id="node-2">🧠</div><div class="pipe-label">Vision AI</div></div>
+          <div class="pipe-step" id="step-3"><div class="pipe-node" id="node-3">📊</div><div class="pipe-label">Evaluate</div></div>
+          <div class="pipe-step" id="step-4"><div class="pipe-node" id="node-4">✅</div><div class="pipe-label">Decision</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="card-title">Configuration</div>
+        <div class="config-grid">
+          <div class="field">
+            <label>Vision Model</label>
+            <select id="modelSelect">
+              <option value="google/gemini-2.5-flash-preview">Gemini 2.5 Flash</option>
+              <option value="anthropic/claude-opus-4-5">Claude Opus 4.5</option>
+              <option value="openai/gpt-4o">GPT-4o</option>
+              <option value="meta-llama/llama-4-maverick">Llama 4 Maverick</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Product Type</label>
+            <select id="productType">
+              <option>Electronic PCB</option>
+              <option>Metal Casting</option>
+              <option>Textile / Fabric</option>
+              <option>Ceramic / Glass</option>
+              <option>Plastic Component</option>
+              <option>General Product</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <div class="range-header">
+              <label>Sensitivity</label>
+              <span class="range-val" id="sensVal">70%</span>
+            </div>
+            <input type="range" id="sensitivitySlider" min="0" max="100" value="70"
+              oninput="document.getElementById('sensVal').textContent=this.value+'%'">
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="side-col">
+
+    <div class="side-metrics">
+      <div class="side-section-title">Inspection Summary</div>
+      <div class="metrics-grid">
+        <div class="metric-tile">
+          <div class="metric-label">Precision</div>
+          <div class="metric-value green" id="precisionVal">—</div>
+          <div class="mini-bar"><div class="mini-bar-fill" id="precisionBar" style="background:var(--green)"></div></div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Recall</div>
+          <div class="metric-value blue" id="recallVal">—</div>
+          <div class="mini-bar"><div class="mini-bar-fill" id="recallBar" style="background:var(--blue)"></div></div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Defective</div>
+          <div class="metric-value red" id="defectiveCount">0</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Passed QC</div>
+          <div class="metric-value green" id="passCount">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-feed" id="resultsFeed">
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-text">Results appear here after analysis</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="script.js"></script>
+
+</body>
+</html>
